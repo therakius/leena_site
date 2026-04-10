@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leena – Assistente de Vendas Inteligente</title>
+<link rel="shortcut icon" href="./leena.png" type="image/x-icon" class=".favicon">
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --wa-bg:#f0f2f5;
+  --wa-chat-bg:#efeae2;
+  --wa-panel:#ffffff;
+  --wa-header:#008069;
+  --wa-header-dark:#006d59;
+  --wa-green:#25D366;
+  --wa-teal:#128C7E;
+  --wa-light-green:#dcf8c6;
+  --wa-msg-in:#ffffff;
+  --wa-msg-out:#d9fdd3;
+  --wa-text:#111b21;
+  --wa-text-secondary:#667781;
+  --wa-border:#e9edef;
+  --wa-tick:#53bdeb;
+  --accent:#00a884;
+  --accent-dark:#006d59;
+  --max-w:1400px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--wa-bg);
+  color:var(--wa-text);
+  overflow-x:hidden;
+}
+
+.favicon{
+    height: 16px !important;
+    width: 16px !important;
+    border-radius: 50% !important;
+}
+
+/* CONTAINER */
+.container{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:0 5vw;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:var(--wa-header);
+  box-shadow:0 2px 8px rgba(0,0,0,0.15);
+}
+.nav-inner{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:0.9rem 5vw;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;
+  color:#fff;letter-spacing:0em;display:flex;align-items:center;gap:10px;
+}
+.nav-logo-avatar{
+  width:34px;height:34px;border-radius:50%;overflow:hidden;
+  border:2px solid rgba(255,255,255,0.35);flex-shrink:0;
+}
+.nav-logo-avatar img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.nav-cta{
+  background:#fff;color:var(--wa-header);
+  font-weight:600;font-size:0.85rem;
+  padding:0.5rem 1.3rem;border-radius:100px;
+  border:none;cursor:pointer;text-decoration:none;
+  transition:background 0.2s,transform 0.15s;
+}
+.nav-cta:hover{background:#e8f5e9;transform:translateY(-1px)}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding:5rem 0 3rem;
+  background:linear-gradient(160deg,#e8f5e9 0%,#f0f2f5 50%,#e3f2fd 100%);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  top:-100px;right:-80px;
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(0,168,132,0.12) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300a884' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;
+}
+.hero-inner{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:0 4vw;
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:5rem;
+  position:relative;z-index:1;
+}
+
+.hero-label{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,168,132,0.12);
+  border:1px solid rgba(0,168,132,0.3);
+  color:var(--accent-dark);
+  font-size:0.75rem;font-weight:600;
+  letter-spacing:0.07em;text-transform:uppercase;
+  padding:0.35rem 0.9rem;border-radius:100px;margin-bottom:1.4rem;
+}
+.hero-label::before{
+  content:'';width:7px;height:7px;border-radius:50%;
+  background:var(--wa-green);display:block;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.4;transform:scale(0.7)}
+}
+
+.hero-title{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(2rem,3.5vw,3.2rem);
+  line-height:1.06;letter-spacing:-0.01em;
+  color:#0d1f17;margin-bottom:1.3rem;
+}
+.hero-title em{font-style:normal;color:var(--accent)}
+
+.hero-desc{
+  font-size:1.05rem;font-weight:300;
+  color:#3d5a4a;line-height:1.5;
+  max-width:440px;margin-bottom:1.8rem;
+}
+
+.hero-actions{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+
+.btn-primary{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--wa-green);color:#fff;
+  font-weight:600;font-size:1rem;
+  padding:0.85rem 2rem;border-radius:100px;
+  text-decoration:none;
+  box-shadow:0 4px 16px rgba(37,211,102,0.35);
+  transition:background 0.2s,transform 0.15s,box-shadow 0.2s;
+  border:none;cursor:pointer;
+}
+.btn-primary:hover{background:#1ebe5d;transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,211,102,0.4)}
+
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:6px;
+  color:var(--accent-dark);font-size:0.95rem;font-weight:500;
+  text-decoration:none;
+  border-bottom:1.5px solid rgba(0,109,89,0.35);
+  padding-bottom:2px;
+  transition:color 0.2s,border-color 0.2s;
+}
+.btn-ghost:hover{color:#004d3a;border-color:#004d3a}
+
+/* PHONE MOCKUP */
+.hero-phone{display:flex;justify-content:center;align-items:center;position:relative}
+
+.phone-wrap{
+  width:300px;
+  filter:drop-shadow(0 40px 80px rgba(0,0,0,0.25));
+}
+
+.phone-frame{
+  background:#fff;
+  border-radius:36px;
+  border:2px solid rgba(0,0,0,0.08);
+  overflow:hidden;
+}
+
+.phone-status-bar{
+  background:var(--wa-header);
+  height:28px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  font-size:9px;color:rgba(255,255,255,0.8);font-weight:500;
+}
+
+.wa-header{
+  background:var(--wa-header);
+  padding:10px 14px 12px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(0,0,0,0.08);
+}
+
+.wa-back{color:#fff;font-size:18px;line-height:1;margin-right:2px}
+
+.wa-avatar{
+  width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;
+  border:1.5px solid rgba(255,255,255,0.3);
+}
+.wa-avatar img{width:100%;height:100%;object-fit:cover;object-position:top center}
+
+.wa-contact{flex:1}
+.wa-name{font-size:13px;font-weight:600;color:#fff;line-height:1.2}
+.wa-status{font-size:10px;color:rgba(255,255,255,0.75)}
+
+.wa-icons{display:flex;gap:16px;color:rgba(255,255,255,0.85);font-size:15px}
+
+.chat-area{
+  background:var(--wa-chat-bg);
+  background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23b2bec3' fill-opacity='0.12'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/svg%3E");
+  padding:12px 10px;min-height:340px;
+  display:flex;flex-direction:column;gap:6px;
+}
+
+.wa-msg{
+  max-width:87%;font-size:11.5px;line-height:1.45;
+  padding:7px 10px 16px;border-radius:8px;
+  position:relative;box-shadow:0 1px 2px rgba(0,0,0,0.1);
+}
+.wa-msg-in{
+  background:var(--wa-msg-in);align-self:flex-start;
+  border-top-left-radius:0;
+}
+.wa-msg-in::before{
+  content:'';position:absolute;top:0;left:-8px;
+  border:8px solid transparent;border-top:0;
+  border-right-color:var(--wa-msg-in);border-left:0;
+}
+.wa-msg-out{
+  background:var(--wa-msg-out);align-self:flex-end;
+  border-top-right-radius:0;
+}
+.wa-msg-out::before{
+  content:'';position:absolute;top:0;right:-8px;
+  border:8px solid transparent;border-top:0;
+  border-left-color:var(--wa-msg-out);border-right:0;
+}
+.wa-time{
+  position:absolute;bottom:5px;right:9px;
+  font-size:9px;color:var(--wa-text-secondary);
+  display:flex;align-items:center;gap:3px;
+}
+.wa-tick{color:var(--wa-tick);font-size:10px}
+
+.menu-item-wa{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;color:var(--wa-text);padding:3px 0;
+}
+.menu-num-wa{
+  width:18px;height:18px;border-radius:5px;
+  background:#e8f5e9;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;color:var(--accent-dark);flex-shrink:0;
+}
+
+.wa-input-bar{
+  background:#f0f2f5;
+  padding:8px 10px;
+  display:flex;align-items:center;gap:8px;
+  border-top:1px solid var(--wa-border);
+}
+.wa-input{
+  flex:1;background:#fff;border-radius:20px;
+  font-size:11px;color:var(--wa-text-secondary);
+  padding:7px 12px;border:none;
+  font-family:'DM Sans',sans-serif;
+}
+.wa-mic{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--wa-green);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:14px;flex-shrink:0;
+}
+
+/* STATS */
+.stats-bar{
+  background:#fff;
+  border-top:3px solid var(--wa-green);
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+.stats-inner{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:2.2rem 5vw;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;
+  text-align:center;
+}
+.stat-num{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:2.4rem;color:var(--accent);
+  line-height:1;margin-bottom:0.4rem;
+}
+.stat-label{font-size:0.82rem;color:var(--wa-text-secondary);font-weight:400}
+
+/* SECTIONS */
+.section{padding:4rem 0}
+.section-alt{background:#fff}
+.section-inner{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:0 4vw;
+}
+
+.section-tag{
+  display:inline-block;font-size:0.7rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:0.8rem;
+}
+.section-title{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:clamp(1.7rem,2.5vw,2.4rem);color:#0d1f17;
+  line-height:1.15;letter-spacing:-0.01em;margin-bottom:0.8rem;
+}
+.section-sub{
+  font-size:0.97rem;color:#3a4a3a;font-weight:300;
+  max-width:500px;line-height:1.5;margin-bottom:2.2rem;
+}
+.divider{width:50px;height:3px;background:var(--wa-green);border-radius:2px;margin-bottom:1.5rem}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2rem}
+.step-card{
+  background:#fff;border:1px solid var(--wa-border);border-radius:16px;
+  padding:1.4rem 1.3rem;
+  transition:border-color 0.2s,transform 0.2s,box-shadow 0.2s;
+  position:relative;overflow:hidden;
+}
+.step-card:hover{border-color:var(--wa-green);transform:translateY(-4px);box-shadow:0 8px 24px rgba(37,211,102,0.12)}
+.step-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--wa-green),var(--accent));
+  opacity:0;transition:opacity 0.2s;
+}
+.step-card:hover::before{opacity:1}
+.step-num{
+  font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;
+  color:rgba(0,168,132,0.15);line-height:1;margin-bottom:0.8rem;
+}
+.step-title{font-family:'Syne',sans-serif;font-weight:600;font-size:0.95rem;color:#0d1f17;margin-bottom:0.5rem}
+.step-desc{font-size:0.83rem;color:#5a7a6a;line-height:1.6;font-weight:300}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:6vw;align-items:center;max-width:100%}
+.feature-list{display:flex;flex-direction:column;gap:1.4rem}
+.feature-item{
+  display:flex;gap:1.2rem;align-items:flex-start;
+  padding:1rem 1.2rem;border-radius:14px;
+  transition:background 0.2s;cursor:default;
+  border:1px solid transparent;
+}
+.feature-item:hover{background:#e8f5e9;border-color:#c8e6c9}
+.feature-icon{
+  width:48px;height:48px;border-radius:11px;
+  background:#e8f5e9;border:1px solid #c8e6c9;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+}
+.feature-title{font-weight:500;font-size:0.92rem;color:#0d1f17;margin-bottom:0.25rem}
+.feature-desc{font-size:0.8rem;color:#5a7a6a;font-weight:300;line-height:1.55}
+
+/* EXAMPLE BOX */
+.example-box{
+  background:#fff;border:1px solid var(--wa-border);border-radius:20px;
+  overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.07);
+}
+.ex-header{
+  background:var(--wa-header);padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.ex-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.ex-avatar img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ex-name{font-weight:600;font-size:13px;color:#fff}
+.ex-sub{font-size:10px;color:rgba(255,255,255,0.7)}
+.ex-body{
+  background:var(--wa-chat-bg);
+  background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23b2bec3' fill-opacity='0.10'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/svg%3E");
+  padding:16px 14px;display:flex;flex-direction:column;gap:8px;
+}
+.ex-msg{
+  max-width:88%;font-size:12.5px;line-height:1.5;
+  padding:8px 12px 18px;border-radius:8px;
+  position:relative;box-shadow:0 1px 2px rgba(0,0,0,0.08);
+}
+.ex-in{background:#fff;align-self:flex-start;border-top-left-radius:0;color:var(--wa-text)}
+.ex-in::before{content:'';position:absolute;top:0;left:-8px;border:8px solid transparent;border-top:0;border-right-color:#fff;border-left:0}
+.ex-out{background:var(--wa-msg-out);align-self:flex-end;border-top-right-radius:0;color:var(--wa-text)}
+.ex-out::before{content:'';position:absolute;top:0;right:-8px;border:8px solid transparent;border-top:0;border-left-color:var(--wa-msg-out);border-right:0}
+.ex-time{position:absolute;bottom:5px;right:10px;font-size:9px;color:var(--wa-text-secondary);display:flex;align-items:center;gap:3px}
+.ex-tick{color:var(--wa-tick)}
+
+.rec-box{
+  background:#e8f5e9;border:1px solid #a5d6a7;
+  border-radius:10px;padding:14px 16px;margin-top:6px;
+}
+.rec-title{font-size:11px;font-weight:700;color:var(--accent-dark);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+.rec-row{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11.5px;padding:4px 0;
+  border-bottom:1px solid rgba(0,0,0,0.06);color:var(--wa-text);
+}
+.rec-row:last-of-type{border-bottom:none}
+.rbadge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:100px}
+.b-up{background:#c8e6c9;color:#1b5e20}
+.b-down{background:#fff9c4;color:#f57f17}
+.b-ok{background:#b2ebf2;color:#006064}
+.rec-alert{font-size:10.5px;color:#e65100;margin-top:8px;display:flex;align-items:center;gap:5px}
+
+/* AUDIENCE */
+.audience-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+.audience-card{
+  background:#fff;border:1px solid var(--wa-border);border-radius:18px;
+  padding:1.8rem 1.4rem;text-align:center;
+  transition:border-color 0.2s,transform 0.2s,box-shadow 0.2s;
+}
+.audience-card:hover{border-color:var(--wa-green);transform:translateY(-4px);box-shadow:0 8px 20px rgba(37,211,102,0.1)}
+.audience-emoji{font-size:2rem;margin-bottom:0.7rem;display:block}
+.audience-title{font-family:'Syne',sans-serif;font-weight:600;font-size:0.88rem;color:#0d1f17;margin-bottom:0.35rem}
+.audience-desc{font-size:0.77rem;color:#5a7a6a;font-weight:300;line-height:1.5}
+
+/* CTA */
+.cta-outer{padding:4rem 0}
+.cta-section{
+  max-width:var(--max-w);
+  margin:0 auto;
+  background:linear-gradient(135deg,#e8f5e9,#e0f2f1);
+  border:1px solid #a5d6a7;border-radius:28px;
+  padding:3rem 5vw;text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta-section::before{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:600px;height:400px;
+  background:radial-gradient(ellipse,rgba(37,211,102,0.1) 0%,transparent 65%);
+  pointer-events:none;
+}
+.cta-leena-avatar{
+  width:80px;height:80px;border-radius:50%;overflow:hidden;
+  border:4px solid #fff;box-shadow:0 4px 20px rgba(0,0,0,0.12);
+  margin:0 auto 1.5rem;
+}
+.cta-leena-avatar img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cta-title{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(1.9rem,3vw,2.8rem);color:#0d1f17;
+  letter-spacing:-0.01em;line-height:1.1;margin-bottom:1rem;
+}
+.cta-desc{font-size:1rem;color:#3d6b50;font-weight:300;max-width:420px;margin:0 auto 1.8rem;line-height:1.5}
+.whatsapp-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:#1ebe5d;color:#fff;
+  font-weight:600;font-size:1.05rem;
+  padding:1rem 2.4rem;border-radius:100px;
+  text-decoration:none;
+  box-shadow:0 4px 20px rgba(30,190,93,0.4);
+  transition:background 0.2s,transform 0.15s,box-shadow 0.2s;
+}
+.whatsapp-btn:hover{background:#1a9650;transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,190,93,0.5)}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--wa-border);
+  background:#fff;
+}
+.footer-inner{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:2rem 5vw;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;color:#0d1f17;display:flex;align-items:center;gap:8px}
+.footer-logo-avatar{width:28px;height:28px;border-radius:50%;overflow:hidden;border:1.5px solid var(--wa-green)}
+.footer-logo-avatar img{width:100%;height:100%;object-fit:cover;object-position:top}
+.footer-copy{font-size:0.76rem;color:var(--wa-text-secondary)}
+.footer-team-btn{
+  font-size:0.76rem;color:var(--wa-text-secondary);cursor:pointer;text-decoration:underline;
+  transition:color 0.2s;padding:0;border:none;background:none;font-family:inherit;
+}
+.footer-team-btn:hover{color:#0d1f17}
+
+/* MODAL TEAM */
+.team-modal{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(0,0,0,0.5);align-items:center;justify-content:center;
+  padding:2rem;
+}
+.team-modal.active{display:flex}
+.team-modal-content{
+  background:#fff;border-radius:24px;padding:2.2rem 1.8rem;max-width:650px;width:95%;max-height:85vh;overflow-y:auto;
+  position:relative;animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.team-modal-close{
+  position:absolute;top:1rem;right:1.5rem;
+  background:none;border:none;font-size:1.5rem;cursor:pointer;color:#667781;
+  transition:color 0.2s;
+}
+.team-modal-close:hover{color:#0d1f17}
+.team-modal-title{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;
+  color:#0d1f17;text-align:center;margin-bottom:0.4rem;
+}
+.team-modal-subtitle{
+  font-size:0.85rem;color:#667781;text-align:center;margin-bottom:1.5rem;
+}
+.team-section{margin-bottom:1.8rem}
+.team-section-title{
+  font-family:'Syne',sans-serif;font-weight:600;font-size:1.1rem;
+  color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;
+  margin-bottom:1.5rem;padding-bottom:0.8rem;border-bottom:2px solid var(--wa-green);
+}
+.team-grid-main{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:1.5rem;
+}
+.team-grid-contrib{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;max-width:100%;margin:0 auto;
+}
+.team-card{
+  background:#f9f9f9;border:1px solid var(--wa-border);border-radius:16px;
+  padding:1.4rem 1rem;text-align:center;transition:border-color 0.2s,transform 0.2s,box-shadow 0.2s;
+}
+.team-card:hover{border-color:var(--wa-green);transform:translateY(-4px);box-shadow:0 8px 24px rgba(37,211,102,0.12)}
+.team-card.contrib{background:#fafafa;padding:1.5rem}
+.team-avatar{
+  width:70px;height:70px;border-radius:50%;overflow:hidden;
+  border:3px solid var(--wa-green);margin:0 auto 0.8rem;background:#e8f5e9;
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;
+}
+.team-card.contrib .team-avatar{width:64px;height:64px;border-width:2px;margin-bottom:0.8rem;font-size:1.6rem}
+.team-name{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:#0d1f17;margin-bottom:0.2rem}
+.team-title{font-size:0.8rem;color:var(--accent);font-weight:500;margin-bottom:0.4rem}
+.team-card.contrib .team-name{font-size:0.95rem}
+.team-card.contrib .team-title{font-size:0.8rem}
+.team-desc{font-size:0.75rem;color:#667781;line-height:1.3;font-weight:300}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-label{animation:fadeUp 0.5s ease both}
+.hero-title{animation:fadeUp 0.5s 0.1s ease both}
+.hero-desc{animation:fadeUp 0.5s 0.2s ease both}
+.hero-actions{animation:fadeUp 0.5s 0.3s ease both}
+.hero-phone{animation:fadeUp 0.6s 0.2s ease both}
+
+/* ─── RESPONSIVE ─────────────────────────────────────── */
+@media(max-width:1024px){
+  .hero-inner{grid-template-columns:1fr;text-align:center}
+  .hero-desc{max-width:100%;margin-left:auto;margin-right:auto}
+  .hero-actions{justify-content:center}
+  .hero-phone{order:-1;margin-bottom:2rem}
+  .phone-wrap{width:280px}
+  .stats-inner{grid-template-columns:repeat(2,1fr)}
+  .audience-grid{grid-template-columns:repeat(2,1fr)}
+  .features-grid{grid-template-columns:1fr;max-width:100%}
+}
+@media(max-width:768px){
+  .stats-inner{grid-template-columns:1fr}
+  .audience-grid{grid-template-columns:1fr 1fr}
+  .section{padding:3rem 0}
+}
+@media(max-width:600px){
+  .nav-inner{padding:0.7rem 4vw}
+  .nav-logo{font-size:1.1rem}
+  .nav-cta{padding:0.4rem 1rem;font-size:0.75rem}
+  .hero{padding:3.5rem 0 2rem}
+  .phone-wrap{width:260px}
+  .section{padding:2.5rem 0}
+  .audience-grid{grid-template-columns:1fr}
+  .stats-inner{padding:1.5rem 4vw}
+  .team-grid-main{grid-template-columns:1fr}
+  .team-grid-contrib{grid-template-columns:1fr;max-width:none}
+  .team-modal-content{padding:2rem 1.5rem;margin:0 1rem}
+  .team-modal-title{font-size:1.4rem}
+}
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><clipPath id='clip'><circle cx='50' cy='50' r='50'/></clipPath></defs><circle cx='50' cy='50' r='50' fill='%23008069'/><image href='./leena.png' x='0' y='0' width='100' height='100' clip-path='url(%23clip)' preserveAspectRatio='xMidYMid slice'/></svg>">
+</head>
+<body>
+
+<script>
+const AVATAR_SRC = "./leena.png";
+function setAvatars() {
+  document.querySelectorAll('.leena-avatar-img').forEach(img => img.src = AVATAR_SRC);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setAvatars);
+} else {
+  setAvatars();
+}
+</script>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-avatar"><img class="leena-avatar-img" src="" alt="Leena"></div>
+      Leena
+    </div>
+    <a href="#cta" class="nav-cta">Começar agora</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-label">Assistente de vendas via WhatsApp</div>
+      <h1 class="hero-title">Venda mais.<br>Desperdice <em>menos.</em></h1>
+      <p class="hero-desc">
+        A Leena é a tua assistente inteligente que analisa estoque, vendas e o mercado ao redor para te dizer exactamente o que comprar — e quando comprar.
+      </p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Falar com a Leena
+        </a>
+        <a href="#como-funciona" class="btn-ghost">Como funciona →</a>
+      </div>
+    </div>
+
+    <!-- PHONE MOCKUP -->
+    <div class="hero-phone">
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-status-bar">
+            <span>10:26</span>
+            <span>4G+ ▮▮▮</span>
+          </div>
+          <div class="wa-header">
+            <span class="wa-back">←</span>
+            <div class="wa-avatar"><img class="leena-avatar-img" src="" alt="Leena"></div>
+            <div class="wa-contact">
+              <div class="wa-name">Leena</div>
+              <div class="wa-status">online agora</div>
+            </div>
+            <div class="wa-icons">
+              <span>📞</span>
+              <span>⋮</span>
+            </div>
+          </div>
+          <div class="chat-area">
+            <div class="wa-msg wa-msg-in">
+              👋 Olá! Escreve <strong>menu</strong> ou <strong>m</strong> para ver mais opções...
+              <div class="wa-time">7:47 pm</div>
+            </div>
+            <div class="wa-msg wa-msg-out">
+              m
+              <div class="wa-time">7:47 pm <span class="wa-tick">✓✓</span></div>
+            </div>
+            <div class="wa-msg wa-msg-in">
+              📋 <strong>Menu Principal</strong><br><br>
+              Escolhe uma opção:<br><br>
+              <div class="menu-item-wa"><div class="menu-num-wa">1</div> Ver dicas de vendas</div>
+              <div class="menu-item-wa"><div class="menu-num-wa">2</div> Atualizar stock</div>
+              <div class="menu-item-wa"><div class="menu-num-wa">3</div> Ver meu perfil</div>
+              <div class="menu-item-wa"><div class="menu-num-wa">4</div> Atualizar perfil</div>
+              <div class="menu-item-wa"><div class="menu-num-wa">5</div> Fazer pergunta</div>
+              <div style="font-size:9.5px;color:#667781;margin-top:7px;font-style:italic">Escreve o número da opção</div>
+              <div class="wa-time">7:47 pm</div>
+            </div>
+            <div class="wa-msg wa-msg-out">
+              3
+              <div class="wa-time">7:47 pm <span class="wa-tick">✓✓</span></div>
+            </div>
+            <div class="wa-msg wa-msg-in">
+              ⏳ Por favor aguarda um instante...
+              <div class="wa-time">7:47 pm</div>
+            </div>
+          </div>
+          <div class="wa-input-bar">
+            <div style="font-size:18px;color:#667781">😊</div>
+            <div class="wa-input">Mensagem</div>
+            <div style="font-size:16px;color:#667781">📎</div>
+            <div style="font-size:16px;color:#667781">📷</div>
+            <div class="wa-mic">🎤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div>
+      <div class="stat-num">-35%</div>
+      <div class="stat-label">Redução de desperdício</div>
+    </div>
+    <div>
+      <div class="stat-num">2×</div>
+      <div class="stat-label">Mais giro de estoque</div>
+    </div>
+    <div>
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Via WhatsApp, sem app extra</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="como-funciona">
+  <div class="section-inner">
+    <div class="section-tag">Como funciona</div>
+    <h2 class="section-title">Simples como enviar uma mensagem</h2>
+    <p class="section-sub">A Leena funciona directamente no WhatsApp. Sem instalações, sem aprendizagens complicadas.</p>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-title">Regista o teu negócio</div>
+        <div class="step-desc">Conta à Leena o tipo de negócio, os produtos e o teu bairro. Fica tudo guardado em segurança.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-title">Envia o teu estoque</div>
+        <div class="step-desc">Actualiza o stock e as vendas diárias com uma mensagem simples. A Leena confirma e regista tudo automaticamente.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-title">Recebe recomendações</div>
+        <div class="step-desc">Com base em dados reais — clima, feriados, histórico de vendas — a Leena diz-te o que comprar e em que quantidade.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-title">Vende com confiança</div>
+        <div class="step-desc">Alertas de oportunidade, produtos em alta e avisos de excesso de stock para nunca mais desperdiçar dinheiro.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES + EXAMPLE -->
+<section class="section section-alt">
+  <div class="section-inner">
+    <div class="features-grid">
+      <div>
+        <div class="section-tag">O que a Leena faz por ti</div>
+        <h2 class="section-title">Decisões de compra mais inteligentes</h2>
+        <div class="divider"></div>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">🌦️</div>
+            <div>
+              <div class="feature-title">Análise ambiental</div>
+              <div class="feature-desc">Considera clima, feriados regionais e sazonalidade local para prever a procura com antecedência.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🔔</div>
+            <div>
+              <div class="feature-title">Alertas personalizados</div>
+              <div class="feature-desc">Notificações de estoque excessivo, produtos em alta e oportunidades de promoção sazonal.</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🔒</div>
+            <div>
+              <div class="feature-title">Dados seguros</div>
+              <div class="feature-desc">Controlo total dos teus dados, armazenados com criptografia. Partilha apenas com o teu consentimento.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-header">
+          <div class="ex-avatar"><img class="leena-avatar-img" src="" alt="Leena"></div>
+          <div>
+            <div class="ex-name">Leena</div>
+            <div class="ex-sub">online agora</div>
+          </div>
+        </div>
+        <div class="ex-body">
+          <div class="ex-msg ex-out">
+            Actualizar estoque: maçã 50kg, banana 30kg, leite 20l.
+            <div class="ex-time">19:45 <span class="ex-tick">✓✓</span></div>
+          </div>
+          <div class="ex-msg ex-in">
+            Recebido! Me diz as vendas de ontem para análise. 📋
+            <div class="ex-time">19:45</div>
+          </div>
+          <div class="ex-msg ex-out">
+            Vendas ontem: maçã 20kg, banana 15kg, leite 10l.
+            <div class="ex-time">19:46 <span class="ex-tick">✓✓</span></div>
+          </div>
+          <div class="ex-msg ex-in">
+            ⚡ <strong>Recomendação de compra:</strong>
+            <div class="rec-box">
+              <div class="rec-title">📦 Sugestão desta semana</div>
+              <div class="rec-row"><span>🍎 Maçã</span><span><strong>+30kg</strong> <span class="rbadge b-up">Alta procura</span></span></div>
+              <div class="rec-row"><span>🍌 Banana</span><span><strong>+10kg</strong> <span class="rbadge b-ok">Estável</span></span></div>
+              <div class="rec-row"><span>🥛 Leite</span><span><strong>0kg</strong> <span class="rbadge b-down">Stock alto</span></span></div>
+              <div class="rec-alert">⚠️ Chuva prevista pode reduzir vendas de leite esta semana.</div>
+            </div>
+            <div class="ex-time">19:46</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-tag">Para quem é a Leena</div>
+    <h2 class="section-title">Feita para o comércio informal</h2>
+    <p class="section-sub">Sem sistemas ERP, sem complicações. A Leena adapta-se ao teu tipo de negócio.</p>
+    <div class="audience-grid">
+      <div class="audience-card"><span class="audience-emoji">🛒</span><div class="audience-title">Camelôs e barracas</div><div class="audience-desc">Gestão de stock ao alcance de uma mensagem, sem sair da barraca.</div></div>
+      <div class="audience-card"><span class="audience-emoji">🏪</span><div class="audience-title">Mercearias locais</div><div class="audience-desc">Controlo de perecíveis e reposição certa para minimizar perdas.</div></div>
+      <div class="audience-card"><span class="audience-emoji">🥑</span><div class="audience-title">Vendedores de frutas</div><div class="audience-desc">Previsão de procura por produto com base em sazonalidade regional.</div></div>
+      <div class="audience-card"><span class="audience-emoji">💡</span><div class="audience-title">Empreendedores</div><div class="audience-desc">Decisões baseadas em dados sem precisar de contabilista ou ERP.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-outer" id="cta">
+  <div class="cta-section">
+    <div class="cta-leena-avatar"><img class="leena-avatar-img" src="" alt="Leena"></div>
+    <h2 class="cta-title">Pronto para vender mais<br>e desperdiçar menos?</h2>
+    <p class="cta-desc">Começa agora pelo WhatsApp. Sem instalações, sem cartão de crédito, sem complicações.</p>
+    <a href="https://wa.me/258833837573?text=Ol%C3%A1%2C+Leena!" class="whatsapp-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Falar com a Leena no WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div class="footer-logo-avatar"><img class="leena-avatar-img" src="" alt="Leena"></div>
+      Leena
+    </div>
+    <div style="font-size:0.76rem;color:var(--wa-text-secondary)">
+      © 2026 Leena · Assistente de Vendas · Licença MIT<br>
+      <button class="footer-team-btn" onclick="document.getElementById('teamModal').classList.add('active')">Desenvolvido por Wakanda Code</button>
+    </div>
+  </div>
+</footer>
+
+<!-- TEAM MODAL -->
+<div id="teamModal" class="team-modal">
+  <div class="team-modal-content">
+    <button class="team-modal-close" onclick="document.getElementById('teamModal').classList.remove('active')">✕</button>
+    <div class="team-modal-title">Wakanda Code</div>
+    <div class="team-modal-subtitle">O time que desenvolveu a Leena</div>
+    <div class="team-section">
+      <div class="team-section-title">⭐ Core Team</div>
+      <div class="team-grid-main">
+        <div class="team-card">
+          <div class="team-avatar">👨‍💻</div>
+          <div class="team-name">Gaspar</div>
+          <div class="team-title">Lead Developer</div>
+          <div class="team-desc">Arquitetura e backend</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">🎨</div>
+          <div class="team-name">Estandar</div>
+          <div class="team-title">UI/UX Designer</div>
+          <div class="team-desc">Design e experiência</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">💡</div>
+          <div class="team-name">Ilsse</div>
+          <div class="team-title">Product Manager</div>
+          <div class="team-desc">Estratégia e features</div>
+        </div>
+      </div>
+    </div>
+    <div class="team-section">
+      <div class="team-section-title">✨ Contribuidores</div>
+      <div class="team-grid-contrib">
+        <div class="team-card contrib">
+          <div class="team-avatar">🔍</div>
+          <div class="team-name">Dilman</div>
+          <div class="team-title">Pesquisa</div>
+        </div>
+        <div class="team-card contrib">
+          <div class="team-avatar">💬</div>
+          <div class="team-name">Marcos</div>
+          <div class="team-title">Ideação</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
